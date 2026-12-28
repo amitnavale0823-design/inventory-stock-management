@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Inventory System{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<section class="welcome-card">
+    <div>
+        <span class="section-kicker">Overview</span>
+        <h2>Welcome back, {{ username }}!</h2>
+        <p class="text-muted mb-0">
+            Manage your inventory from one simple workspace.
+        </p>
+    </div>
+    <span class="role-badge">
+        <i class="bi bi-shield-check me-1"></i>
+        {{ role }}
+    </span>
+</section>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-4">
+        <section class="metric-card">
+            <div class="metric-icon bg-soft-blue">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <div>
+                <span>Total Products</span>
+                <strong>{{ dashboard_metrics.total_products }}</strong>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="metric-card">
+            <div class="metric-icon bg-soft-navy">
+                <i class="bi bi-stack"></i>
+            </div>
+            <div>
+                <span>Total Stock</span>
+                <strong>{{ dashboard_metrics.total_stock }}</strong>
+            </div>
+        </section>
+    </div>
+    <div class="col-md-4">
+        <section class="metric-card">
+            <div class="metric-icon bg-soft-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div>
+                <span>Low-stock Items</span>
+                <strong>{{ dashboard_metrics.low_stock_items }}</strong>
+            </div>
+        </section>
+    </div>
+</div>
+
+<div class="row g-4 mt-1">
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('suppliers') }}" class="module-card">
+            <div class="module-icon bg-soft-blue">
+                <i class="bi bi-truck"></i>
+            </div>
+            <div>
+                <h3>Suppliers</h3>
+                <p>View and manage supplier details.</p>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('products') }}" class="module-card">
+            <div class="module-icon bg-soft-navy">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <div>
+                <h3>Products</h3>
+                <p>Search and maintain product records.</p>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('stock') }}" class="module-card">
+            <div class="module-icon bg-soft-blue">
+                <i class="bi bi-arrow-left-right"></i>
+            </div>
+            <div>
+                <h3>Stock In / Out</h3>
+                <p>Record and review stock movements.</p>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-4">
+        <a href="{{ url_for('reports') }}" class="module-card">
+            <div class="module-icon bg-soft-navy">
+                <i class="bi bi-file-earmark-bar-graph"></i>
+            </div>
+            <div>
+                <h3>Reports</h3>
+                <p>View summaries and export CSV files.</p>
+            </div>
+            <i class="bi bi-arrow-right module-arrow"></i>
+        </a>
+    </div>
+</div>
+
+<section class="content-card chart-card mt-4">
+    <div class="card-section-heading">
+        <div>
+            <span class="section-kicker">Last 30 days</span>
+            <h2>Stock movement</h2>
+        </div>
+    </div>
+    <div class="chart-container">
+        <canvas id="stockMovementChart"></canvas>
+    </div>
+</section>
+
+<section class="content-card low-stock-card mt-4">
+    <div class="card-section-heading">
+        <div>
+            <span class="section-kicker">Attention needed</span>
+            <h2>Low-stock alerts</h2>
+        </div>
+        <span class="count-badge">{{ low_stock_products|length }}</span>
+    </div>
+    {% if low_stock_products %}
+        <div class="list-group list-group-flush">
+            {% for product in low_stock_products %}
+                <a
+                    href="{{ url_for('products', q=product.name) }}"
+                    class="list-group-item list-group-item-action low-stock-item"
+                >
+                    <div>
+                        <strong>{{ product.name }}</strong>
+                        <small>
+                            {{ product.quantity }} in stock /
+                            reorder at {{ product.reorder_level }}
+                        </small>
+                    </div>
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-inline">
+            <i class="bi bi-check-circle"></i>
+            No products need reordering.
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    const movementChart = {{ movement_chart|tojson }};
+    new Chart(document.getElementById('stockMovementChart'), {
+        type: 'bar',
+        data: {
+            labels: movementChart.labels,
+            datasets: [
+                {
+                    label: 'Stock In',
+                    data: movementChart.stock_in,
+                    backgroundColor: '#1769e0',
+                    borderRadius: 5
+                },
+                {
+                    label: 'Stock Out',
+                    data: movementChart.stock_out,
+                    backgroundColor: '#0b1f3a',
+                    borderRadius: 5
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        precision: 0
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

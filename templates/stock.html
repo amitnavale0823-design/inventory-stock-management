@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Stock In / Out - Inventory System{% endblock %}
+{% block page_title %}Stock In / Out{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="section-kicker">Stock movement</span>
+        <h2>Record stock movement</h2>
+        <p class="text-muted mb-0">
+            Add incoming stock or remove outgoing stock safely.
+        </p>
+    </div>
+</div>
+
+<section class="content-card form-card stock-form-card">
+    <form method="post">
+        <div class="row g-4">
+            <div class="col-12">
+                <label for="product_id" class="form-label">Product</label>
+                <select
+                    class="form-select"
+                    id="product_id"
+                    name="product_id"
+                    required
+                >
+                    <option value="">Choose a product</option>
+                    {% for product in products %}
+                        <option
+                            value="{{ product.id }}"
+                            {% if form_data.get('product_id')|int == product.id %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ product.name }} ({{ product.quantity }} in stock)
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="type" class="form-label">Movement Type</label>
+                <select
+                    class="form-select"
+                    id="type"
+                    name="type"
+                    required
+                >
+                    <option value="">Choose IN or OUT</option>
+                    <option
+                        value="IN"
+                        {% if form_data.get('type') == 'IN' %}selected{% endif %}
+                    >Stock In</option>
+                    <option
+                        value="OUT"
+                        {% if form_data.get('type') == 'OUT' %}selected{% endif %}
+                    >Stock Out</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label for="quantity" class="form-label">Quantity</label>
+                <input
+                    type="number"
+                    class="form-control"
+                    id="quantity"
+                    name="quantity"
+                    min="1"
+                    step="1"
+                    value="{{ form_data.get('quantity', '') }}"
+                    required
+                >
+            </div>
+        </div>
+        <div class="quantity-note mt-4">
+            <i class="bi bi-shield-check"></i>
+            <span>
+                Stock is updated and recorded together. A Stock Out cannot
+                make quantity negative.
+            </span>
+        </div>
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg me-1"></i>
+                Record Movement
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="content-card history-card mt-4">
+    <div class="card-section-heading">
+        <div>
+            <span class="section-kicker">Activity</span>
+            <h2>Transaction history</h2>
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table inventory-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Quantity</th>
+                    <th>User</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for transaction in transactions %}
+                    <tr>
+                        <td>
+                            <div class="table-name">
+                                <span class="table-icon">
+                                    <i class="bi bi-box-seam"></i>
+                                </span>
+                                <strong>{{ transaction.product_name }}</strong>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="movement-badge {{ transaction.type|lower }}">
+                                {{ transaction.type }}
+                            </span>
+                        </td>
+                        <td>{{ transaction.quantity }}</td>
+                        <td>{{ transaction.username or 'Unknown user' }}</td>
+                        <td>
+                            {% if transaction.created_at %}
+                                {{ transaction.created_at.strftime('%d %b %Y, %I:%M %p') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <i class="bi bi-arrow-left-right"></i>
+                            <strong>No transactions found</strong>
+                            <span>Recorded stock movements will appear here.</span>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory and Stock Management{% endblock %}
+
+{% block content %}
+<section class="public-hero">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-badge">
+                    <i class="bi bi-stars me-1"></i>
+                    Smart stock management
+                </span>
+                <h1 class="hero-title">
+                    Keep every item and every stock movement under control.
+                </h1>
+                <p class="hero-lead">
+                    A modern inventory workspace for managing suppliers,
+                    products and stock with clarity.
+                </p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg hero-button">
+                    Get Started
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-visual">
+                    <div class="visual-icon">
+                        <i class="bi bi-box-seam-fill"></i>
+                    </div>
+                    <div class="visual-card visual-card-one">
+                        <i class="bi bi-truck text-primary"></i>
+                        <span>Supplier records</span>
+                    </div>
+                    <div class="visual-card visual-card-two">
+                        <i class="bi bi-graph-up-arrow text-primary"></i>
+                        <span>Stock overview</span>
+                    </div>
+                    <div class="visual-card visual-card-three">
+                        <i class="bi bi-shield-check text-primary"></i>
+                        <span>Secure access</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

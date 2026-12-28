@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Inventory System{% endblock %}
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="page-heading">
+    <div>
+        <span class="section-kicker">Business summaries</span>
+        <h2>Inventory reports</h2>
+        <p class="text-muted mb-0">
+            Filter purchase and sales activity by date.
+        </p>
+    </div>
+</div>
+
+<section class="content-card report-filter-card">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-sm-5">
+            <label for="start_date" class="form-label">Start Date</label>
+            <input
+                type="date"
+                class="form-control"
+                id="start_date"
+                name="start_date"
+                value="{{ start_date }}"
+            >
+        </div>
+        <div class="col-sm-5">
+            <label for="end_date" class="form-label">End Date</label>
+            <input
+                type="date"
+                class="form-control"
+                id="end_date"
+                name="end_date"
+                value="{{ end_date }}"
+            >
+        </div>
+        <div class="col-sm-2 d-grid">
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel me-1"></i>
+                Filter
+            </button>
+        </div>
+    </form>
+</section>
+
+<section class="content-card report-section mt-4">
+    <div class="card-section-heading">
+        <div>
+            <span class="section-kicker">Current inventory</span>
+            <h2>Stock summary</h2>
+        </div>
+        <a
+            href="{{ url_for('export_report', report_type='stock') }}"
+            class="btn btn-outline-primary"
+        >
+            <i class="bi bi-download me-1"></i>
+            Export CSV
+        </a>
+    </div>
+    <div class="report-note">
+        <i class="bi bi-info-circle"></i>
+        Stock values are estimated using each product's current price.
+    </div>
+    <div class="table-responsive">
+        <table class="table inventory-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Reorder Level</th>
+                    <th>Current Price</th>
+                    <th>Estimated Stock Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in stock_summary %}
+                    <tr>
+                        <td><strong>{{ row.name }}</strong></td>
+                        <td>{{ row.quantity }}</td>
+                        <td>{{ row.reorder_level }}</td>
+                        <td>₹{{ "%.2f"|format(row.price) }}</td>
+                        <td>₹{{ "%.2f"|format(row.estimated_stock_value) }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-state">
+                            <strong>No products found</strong>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-card report-section mt-4">
+    <div class="card-section-heading">
+        <div>
+            <span class="section-kicker">IN transactions</span>
+            <h2>Purchase summary</h2>
+        </div>
+        <a
+            href="{{ url_for('export_report', report_type='purchase', start_date=start_date, end_date=end_date) }}"
+            class="btn btn-outline-primary"
+        >
+            <i class="bi bi-download me-1"></i>
+            Export CSV
+        </a>
+    </div>
+    <div class="report-note">
+        <i class="bi bi-info-circle"></i>
+        Purchase values are estimated using each product's current price.
+    </div>
+    <div class="table-responsive">
+        <table class="table inventory-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Purchased Quantity</th>
+                    <th>Current Price</th>
+                    <th>Estimated Purchase Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in purchase_summary %}
+                    <tr>
+                        <td><strong>{{ row.name }}</strong></td>
+                        <td>{{ row.quantity }}</td>
+                        <td>₹{{ "%.2f"|format(row.price) }}</td>
+                        <td>₹{{ "%.2f"|format(row.estimated_value) }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <strong>No purchases found for this date range</strong>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="content-card report-section mt-4">
+    <div class="card-section-heading">
+        <div>
+            <span class="section-kicker">OUT transactions</span>
+            <h2>Sales summary</h2>
+        </div>
+        <a
+            href="{{ url_for('export_report', report_type='sales', start_date=start_date, end_date=end_date) }}"
+            class="btn btn-outline-primary"
+        >
+            <i class="bi bi-download me-1"></i>
+            Export CSV
+        </a>
+    </div>
+    <div class="report-note">
+        <i class="bi bi-info-circle"></i>
+        Sales values are estimated using each product's current price.
+    </div>
+    <div class="table-responsive">
+        <table class="table inventory-table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Sold Quantity</th>
+                    <th>Current Price</th>
+                    <th>Estimated Sales Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in sales_summary %}
+                    <tr>
+                        <td><strong>{{ row.name }}</strong></td>
+                        <td>{{ row.quantity }}</td>
+                        <td>₹{{ "%.2f"|format(row.price) }}</td>
+                        <td>₹{{ "%.2f"|format(row.estimated_value) }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            <strong>No sales found for this date range</strong>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
